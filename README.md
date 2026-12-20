@@ -1,4 +1,5 @@
 “For now, we can only broadcast Bluetooth Low Energy (BLE) beacons in non-connectable mode.”
+"Transmission is done through the newly discovered direct I/Q injection register of the ESP8266."
 
 <img width="1080" height="1040" alt="Screenshot_20261220_151030_nRF Connect" src="https://github.com/user-attachments/assets/b308f672-67ab-448c-b3d0-337d41a5b04f" />
 <img width="438" height="332" alt="Capture d’écran 2026-12-20 150421" src="https://github.com/user-attachments/assets/a5bd5812-8015-4928-8de7-d68516ed8785" />
