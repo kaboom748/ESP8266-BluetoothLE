@@ -3,6 +3,7 @@
 <img width="966" height="460" alt="Bluetooth" src="https://github.com/user-attachments/assets/824f250f-6708-42b3-913d-ba4c45cb441b" />
 # ESP8266-BluetoothLE
 
+<img width="1274" height="704" alt="Capture d’écran 2026-12-20 150632" src="https://github.com/user-attachments/assets/24d0f606-3b6b-4dca-a7eb-4b4f6e954ccf" />
 
 
 :)     coming soon
