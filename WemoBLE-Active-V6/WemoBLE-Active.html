@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr-CA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WemoBLE · Découverte active</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1118;color:#ecf3f7;font:15px/1.45 system-ui,sans-serif;--teal:#77ebcf;--dim:#9fb2c1;--blue:#80bcff;--line:#2c3d49}
+main{max-width:1080px;margin:auto;padding:30px 20px}section,article{background:#121f2a;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;min-width:0}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.3px}p,small,label{color:var(--dim);font-size:14px}
+h1 span,.ok{color:var(--teal)}.err{color:#ffac94}.chip{font:600 12px ui-monospace,monospace;letter-spacing:1px;background:#173338;color:var(--teal);border-radius:8px;padding:6px 10px}
+header{margin-bottom:20px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}button,input,select{font:inherit;border:1px solid #3b5263;border-radius:9px;min-height:42px;background:#192e3c;color:inherit;padding:8px 14px;max-width:100%}
+button{cursor:pointer;font-weight:600}button:not(:disabled):hover{border-color:var(--teal);filter:brightness(1.12)}button:disabled{opacity:.4;cursor:default}input,select{display:block;margin-top:5px;width:100%;background:#0c1720;color:#e8f3f8}
+section .row+small,article small{display:block;margin:5px 0 15px}.controls{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:13px;margin-bottom:16px}
+button.primary{color:#08221d;background:var(--teal);border-color:transparent}button.stop{color:#ffbca5}.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.numbers div{padding:12px 15px;background:#0a161f;border:1px solid #223742;border-radius:10px}.numbers b{display:block;font:600 30px/1.3 ui-monospace,monospace;color:var(--teal);margin-top:5px}.numbers div:nth-child(n+3) b{color:var(--blue)}
+#result,#notice,#expected{overflow-wrap:anywhere}#notice{margin:12px 0 0;color:#e1c599}#notice:empty{display:none}#expected{font:13px ui-monospace,monospace}
+progress{display:block;width:100%;height:9px;accent-color:var(--teal);margin:12px 0}pre{border-radius:9px;background:#081119;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;height:156px;overflow-y:auto;font:12px/1.65 ui-monospace,monospace;color:#b0c7d7;margin-bottom:0}
+#result{font-size:15px}#last{color:var(--blue);font-weight:600}#journal button{min-height:34px;font-size:13px;padding:5px 10px}footer{color:var(--dim);font-size:13px}
+@media(max-width:730px){.cols{grid-template-columns:1fr;gap:0}.numbers,.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}main{padding:16px 12px}section,article{padding:15px}.numbers div{padding:10px}button{font-size:14px}}
+</style>
+<main>
+<header><div><h1>Wemo<span>BLE</span> · Découverte active</h1><p>Une annonce, une requête, une réponse. Bluetooth LE 1M sans connexion.</p></div><span class="chip">SOLO V6</span></header>
+<div class="cols">
+<article><div class="row"><h2>Wemos · ESP8266</h2><span id="ws">Hors ligne</span></div><small>Émetteur et récepteur sur une carte · COM27 sur le banc</small>
+<div class="row"><button id="wo">Connecter le Wemos</button><button class="stop" id="wx" disabled>Arrêter le Wemos</button></div></article>
+<article><div class="row"><h2>ESP32-C5 · NimBLE</h2><span id="cs">Hors ligne</span></div><small>Scanner de référence · COM4 sur le banc</small>
+<div class="row"><button id="co">Connecter le C5</button><button class="stop" id="cx" disabled>Arrêter le C5</button></div></article>
+</div>
+<section>
+<div class="controls">
+<label>Nom dans la réponse<input id="name" value="WEMO8266" maxlength="26" spellcheck="false" autocomplete="off"></label>
+<label>Canal du Wemos<select id="channel"><option value="0">37 + 38 + 39</option><option>37</option><option>38</option><option>39</option></select></label>
+<label>Événements<input type="number" min="1" max="600" step="1" id="reps" value="100"></label>
+</div>
+<div class="row"><button class="primary" id="run" disabled>Tester les deux cartes</button><button id="phone" disabled>Rendre visible aux téléphones</button><span id="estimate"></span></div>
+<p style="margin-top:12px">Le test réserve les réponses au C5. Le mode téléphone répond à tout scanner actif. Lancez une recherche dans une application BLE comme nRF Connect pour lire le nom. Aucun appairage ni service GATT.</p>
+<p id="notice" role="alert"></p>
+</section>
+<section>
+<div class="row"><h2>Échanges radio</h2><span id="result" role="status">En attente du premier essai</span></div>
+<progress id="progress" value="0" max="100"></progress>
+<div class="numbers">
+<div><small>Requêtes valides</small><b id="req">0</b></div><div><small>Réponses émises</small><b id="sent">0</b></div><div><small>Reçues par le C5</small><b id="recv">—</b></div><div><small>Noms exacts</small><b id="exact">—</b></div>
+</div>
+<div class="row"><p id="margin">Marge avant émission · —</p><span id="last"></span></div>
+<p id="expected" style="margin-top:10px"></p>
+<p style="margin-top:10px">La marge est le temps CPU restant avant la réponse. Seule une mesure radio indépendante permet de vérifier l’intervalle réel entre deux paquets.</p>
+</section>
+<section id="journal"><div class="row"><h2>Journal série</h2><div><button id="save">Exporter</button> <button id="clear">Effacer</button></div></div><pre id="log" tabindex="0"></pre></section>
+<footer>Chrome ou Edge sur ordinateur · Web Serial à 115 200 bit/s. Fermez les autres moniteurs série. Les essais sont limités dans le temps. Arrêtez les cartes avant de fermer cette page.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), enc=new TextEncoder(), sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const warn=s=>$('notice').textContent=s, historyLines=[];
+let session=null, starting=false, draw=false;
+function line(tag,s){
+ historyLines.push(new Date().toLocaleTimeString('fr-CA',{hour12:false})+'  '+tag+'  '+s);
+ if(historyLines.length>5000)historyLines.shift();
+ if(!draw){draw=true;requestAnimationFrame(()=>{draw=false;const box=$('log');box.textContent=historyLines.slice(-130).join('\n');box.scrollTop=box.scrollHeight})}
+}
+const fields=s=>Object.fromEntries([...s.matchAll(/(\w+)=(\S*)/g)].map(x=>[x[1],x[2]]));
+function summary(s){
+ $('req').textContent=s.req;$('sent').textContent=s.sent;
+ $('recv').textContent=s.both?s.recv:'—';$('exact').textContent=s.both?s.exact:'—';
+ $('progress').value=s.index;
+ $('margin').textContent='Marge minimale avant émission · '+(isFinite(s.min)?(s.min/160).toFixed(2).replace('.',',')+' µs':'—')+' · '+s.late+' retard(s)';
+}
+function result(){
+ if(!session||starting||w.busy||c.busy)return;
+ const s=session;
+ $('result').textContent=s.stopped?'Essai interrompu':!s.done?'Essai incomplet':!s.both?'Émission terminée · vérifier le téléphone':s.recv===0?'Aucune réponse reçue par le C5':s.exact===s.recv?'C5 · tous les noms reçus sont exacts':'Données différentes du nom prévu';
+ $('result').className=(!s.stopped&&s.done&&s.exact&&s.exact===s.recv)?'ok':'';
+}
+function consume(port,s){
+ const v=fields(s), isW=port.id==='w', run=session;
+ if(s.startsWith('STATUS ')){
+   const match=isW?/^STATUS WemoBLE /.test(s)&&v.solo==='1'&&v.v==='6':v.board==='ESP32C5'&&v.fw==='ACTIVE6';
+   port.idOK=match;
+   port.ready=match&&(isW?v.safe==='1'&&v.cpu==='160':v.ready==='1'&&v.error==='0');
+   port.busy=match&&(isW?v.active==='1':v.scan==='1');
+   if(!match)warn('Mauvais port ou firmware incompatible. Déconnectez cette carte et vérifiez votre choix.');
+   if(match&&!port.ready)warn('Carte indisponible. Vérifiez son état dans le journal.');
+ }
+ if(/^ERR/.test(s)||/^END error=(?!0\b)/.test(s)){
+    port.busy=false;if(run)run.stopped=true;warn(port.tag+' · '+s);
+ }
+ if(/^(OK (DONE|STOP)|END )/.test(s)){
+   if(!/^OK STOP scan=1/.test(s))port.busy=false;
+   if(run&&isW&&s.startsWith('OK DONE'))run.done=true;
+ }
+ if(run&&port.busy){
+   if(isW&&s.startsWith('EV ')){
+     const stage=Number(v.stage);
+     run.index=Number(s.split(' ')[1])+1;
+     if(stage===6||stage===7)run.req++;
+     if(stage===6)run.late++;
+     if(stage===7){run.sent++;if(Number.isFinite(Number(v.slack)))run.min=Math.min(run.min,Number(v.slack))}
+   }
+   if(isW&&s.startsWith('SCAN requests=')){run.req=Number(v.requests);run.sent=Number(v.responses)}
+   if(!isW&&run.both&&s.startsWith('SCAN_RSP ')&&v.addr==='C2:82:66:BE:EF:01'&&v.event==='4'){
+     run.recv++;const same=v.raw?.toUpperCase()===run.hex&&Number(v.len)*2===run.hex.length;
+     if(same)run.exact++;
+     $('last').textContent=(same?run.name:'Nom différent')+' · '+v.rssi+' dBm (C5)';
+   }
+   summary(run);
+ }
+ if(port.waiter&&(/^ERR/.test(s)||port.waiter.pattern.test(s)))port.waiter.finish(!/^ERR/.test(s),s);
+ render();result();
+}
+class Device{
+ constructor(id,tag){this.id=id;this.tag=tag;this.busy=this.ready=this.idOK=this.locked=false}
+ async open(){
+   this.locked=true;warn('');render();
+   try{
+     const p=await navigator.serial.requestPort();
+     if(p===w.p||p===c.p)throw Error('Ce port est déjà utilisé.');
+     await p.open({baudRate:115200,flowControl:'none',bufferSize:8192});this.p=p;
+     await p.setSignals({dataTerminalReady:false,requestToSend:false});
+     this.writer=p.writable.getWriter();this.reader=p.readable.getReader();this.task=this.read();
+     await sleep(800);await this.ask('STATUS',/^STATUS /,3200);
+   }catch(e){
+     if(e.name!=='NotFoundError')warn(this.tag+' · '+e.message);
+     if(this.p)await this.close();
+   }finally{this.locked=false;render()}
+ }
+ async read(){
+   const decoder=new TextDecoder();let partial='';
+   try{while(true){
+     const {value,done}=await this.reader.read();if(done)break;
+     partial+=decoder.decode(value,{stream:true});
+     const parts=partial.split('\n');partial=parts.pop().slice(-2048);
+     for(const raw of parts){const s=raw.replace(/\r/g,'').trim();if(!s)continue;line(this.tag,s);consume(this,s)}
+   }}catch(e){if(!this.closing)warn(this.tag+' · '+e.message)}
+   finally{this.reader.releaseLock();this.reader=null;
+     if(!this.closing){if(session&&this.busy)session.stopped=true;warn(this.tag+' déconnecté. Le délai du firmware limite l’essai en cours.');queueMicrotask(()=>this.close())}
+   }
+ }
+ async send(cmd){
+   if(!this.writer||(!this.idOK&&cmd!=='STATUS'))throw Error('Port non identifié');
+   line(this.tag,'› '+cmd);await this.writer.write(enc.encode(cmd+'\n'));
+ }
+ ask(cmd,pattern,timeout=2200){
+   return new Promise((resolve,reject)=>{
+     if(this.waiter){reject(Error('Commande en cours'));return}
+     const finish=(ok,s)=>{clearTimeout(timer);this.waiter=null;ok?resolve(s):reject(Error(s))};
+     const timer=setTimeout(()=>finish(false,'Délai dépassé pour '+cmd),timeout);
+     this.waiter={finish,pattern};
+     this.send(cmd).catch(e=>{if(this.waiter?.finish===finish)finish(false,e.message)});
+   });
+ }
+ async stop(){
+   if(!this.idOK||!this.busy)return;
+   if(session)session.stopped=true;
+   this.waiter?.finish(false,'Essai interrompu');
+   try{await this.send('STOP')}catch(e){warn(e.message)}
+ }
+ async close(){
+   if(this.closing)return;
+   this.closing=true;this.locked=true;render();
+   this.waiter?.finish(false,'Port fermé');
+   if(this.reader)await this.reader.cancel().catch(()=>{});
+   await this.task;this.task=null;
+   if(this.writer)this.writer.releaseLock();this.writer=null;
+   if(this.p)await this.p.close().catch(()=>{});this.p=null;
+   this.idOK=this.ready=this.busy=this.locked=this.closing=false;render();result();
+ }
+}
+const w=new Device('w','Wemos'),c=new Device('c','C5');
+function render(){
+ const idle=!starting&&![w,c].some(p=>p.busy||p.locked);
+ for(const p of [w,c]){
+   const state=$(p.id+'s'),btn=$(p.id+'o');
+   state.textContent=p.locked?'Vérification…':!p.p?'Hors ligne':!p.idOK?'Non identifié':p.busy?'En cours':p.ready?'Prêt':'Indisponible';
+   state.className=p.ready?'ok':p.p?'err':'';
+   btn.textContent=p.p?'Déconnecter':'Connecter le '+p.tag;btn.disabled=!navigator.serial||p.locked||p.busy||starting;
+   $(p.id+'x').disabled=!p.busy||!p.idOK;
+ }
+ const n=Number($('reps').value);
+ const valid=Number.isInteger(n)&&n>=1&&n<=600&&/^[\x21-\x7e][\x20-\x7e]{0,25}$/.test($('name').value);
+ $('phone').disabled=!valid||!idle||!w.ready;
+ $('run').disabled=!valid||!idle||!w.ready||!c.ready||n>180;
+ $('estimate').textContent=!valid?'Nom ASCII de 1 à 26 caractères et 1 à 600 événements':(n>180?'Banc limité à 180 · ':'')+'≈ '+Math.ceil(n*.13)+' s';
+ for(const id of ['name','reps','channel'])$(id).disabled=!idle;
+}
+async function start(both){
+ if(starting||$(both?'run':'phone').disabled)return;
+ starting=true;warn('');render();
+ const n=Number($('reps').value),ch=$('channel').value,name=$('name').value;
+ const hex=Array.from([name.length+1,9,...enc.encode(name)],x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
+ const s=session={name,hex,both,req:0,sent:0,recv:0,exact:0,min:Infinity,late:0,index:0};
+ $('progress').max=n;summary(s);$('last').textContent='';$('expected').textContent='Réponse attendue · '+hex;
+ $('result').className='';$('result').textContent='Préparation…';
+ try{
+   const ack=await w.ask('NAME '+name,/^OK DATA /);
+   if(fields(ack).ad?.toUpperCase()!=='020104'+hex)throw Error('Le Wemos a renvoyé un nom différent.');
+   if(both){c.busy=true;render();await c.ask('ACTIVE '+Math.ceil(n*.145+2)+' 125',/^OK ACTIVE /)}
+   if(s.stopped)throw Error('Essai interrompu');
+   w.busy=true;render();await w.ask((both?'SCANADV ':'DISCOVER ')+ch+' '+n,/^OK (SCANADV|DISCOVER) /);
+   $('result').textContent=both?'Banc en cours':'Découverte ouverte';
+ }catch(e){s.stopped=true;warn(e.message);await Promise.all([w.stop(),c.stop()])}
+ finally{starting=false;render();result()}
+}
+for(const p of [w,c]){
+ $(p.id+'o').onclick=()=>p.p?p.close():p.open();
+ $(p.id+'x').onclick=()=>p.stop();
+}
+for(const id of ['name','reps','channel'])$(id).oninput=render;
+$('run').onclick=()=>start(true);$('phone').onclick=()=>start(false);
+$('clear').onclick=()=>{historyLines.length=0;$('log').textContent=''};
+$('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([historyLines.join('\n')],{type:'text/plain'}));a.download='WemoBLE-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+if(!navigator.serial)warn('Web Serial indisponible. Ouvrez ce fichier dans Chrome ou Edge sur ordinateur.');
+render();
+</script></html>
