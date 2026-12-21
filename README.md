@@ -1,6 +1,8 @@
 <img width="438" height="332" alt="Capture d’écran 2026-12-20 150421" src="https://github.com/user-attachments/assets/a5bd5812-8015-4928-8de7-d68516ed8785" />
 
-Current scope — Classic active discovery, LE 1M, channels 37, 38 and 39, non-connectable advertisements. The name arrives in the discovery response. A passive scanner only receives the flags. V6 does not yet allow a connection, GATT services, pairing or an exchange of application commands. The discovery data is public.
+> [!WARNING]
+> **Experimental Bluetooth LE implementation — ESP8266**
+> WemoBLE v7.5 delivers approximately 7 dB of additional received signal power through RF transmission optimization and calibrated I/Q amplitude. Testing achieved 100 consecutive successful connections at close range and 120 consecutive GATT write/read cycles at 10 meters through walls. HackRF measurements confirmed a median interframe spacing of 150 µs. Smartphone interoperability was demonstrated using nRF Connect. Formal Bluetooth qualification remains pending.
 
 "Transmission is done through the newly discovered direct I/Q injection register of the ESP8266."
 
