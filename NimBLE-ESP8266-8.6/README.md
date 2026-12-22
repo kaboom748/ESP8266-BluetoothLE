@@ -1,3 +1,4 @@
+<img width="1200" height="934" alt="Capture d’écran 2026-12-22 161935" src="https://github.com/user-attachments/assets/a7c8c571-cbbc-4d73-acee-0994e5ca08c3" />
 # NimBLE Serial 8.6
 
 One English Web Serial console and one Arduino sketch for ESP32 and ESP8266. The board handles Bluetooth. The browser needs a USB serial connection and can edit profiles offline. No external Bluetooth adapter or Python bridge is needed for normal use.
