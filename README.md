@@ -5,8 +5,6 @@ SOON -->
 
 9.3	Gamepad
 
-9.4	Composite HID + UART
-
 9.1	BLE UART
 
 9.5	RF Analyzer et optimisation radio
