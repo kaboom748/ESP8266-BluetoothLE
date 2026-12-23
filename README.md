@@ -1,10 +1,18 @@
 SOON --> 
 9.0	BLE Scanner amélioré et Packet Sniffer
+
 9.2	Keyboard et Mouse
+
 9.3	Gamepad
+
 9.4	Composite HID + UART
+
 9.1	BLE UART
+
 9.5	RF Analyzer et optimisation radio
+
+<img width="1501" height="908" alt="Capture d’écran 2026-12-23 092950" src="https://github.com/user-attachments/assets/8e9c31b0-9695-4679-b9c3-3d48d0649f87" />
+<img width="903" height="713" alt="Capture d’écran 2026-12-23 092858" src="https://github.com/user-attachments/assets/46285f66-c338-48fe-a8fd-04bd7ce52329" />
 
 > [!WARNING]
 > This project repurposes the ESP8266’s 2.4 GHz Wi-Fi radio through direct I/Q injection and software demodulation to implement a bidirectional BLE 1M controller, integrated with the Apache NimBLE stack and a custom port > of the NimBLE-Arduino API, without external Bluetooth hardware.
