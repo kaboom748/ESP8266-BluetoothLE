@@ -1,7 +1,7 @@
 SOON --> 
-9.0	BLE Scanner amélioré et Packet Sniffer
+9.0	BLE Scanner amélioré et Packet Sniffer....... DONE
 
-9.2	Keyboard et Mouse
+9.2	Keyboard et Mouse....... DONE
 
 9.3	Gamepad
 
