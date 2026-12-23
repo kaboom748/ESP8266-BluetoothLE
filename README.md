@@ -4,9 +4,6 @@
 >
 > "Transmission is done through the newly discovered direct I/Q injection register of the ESP8266."
 
-À VENIR... MIDI over Bluetooth LE
-<img width="1217" height="925" alt="Capture d’écran 2026-12-23 124957" src="https://github.com/user-attachments/assets/bad58c8b-2c1c-40b9-a2b7-c8e177169319" />
-
 <img width="1891" height="898" alt="Capture d’écran 2026-12-23 113916" src="https://github.com/user-attachments/assets/17c04324-5914-4d64-a466-896973c1afd8" />
 
 <img width="1501" height="908" alt="Capture d’écran 2026-12-23 092950" src="https://github.com/user-attachments/assets/8e9c31b0-9695-4679-b9c3-3d48d0649f87" />
